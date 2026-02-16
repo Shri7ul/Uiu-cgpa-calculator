@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>UIU CGPA Calculator – Accurate GPA & CGPA Tool for UIU Students</title>
+
+<meta name="description" content="Free and accurate UIU CGPA Calculator. Calculate GPA and CGPA easily for United International University students. Mobile friendly and fast.">
+<meta name="keywords" content="UIU CGPA calculator, UIU GPA calculator, United International University GPA, UIU grading scale">
+<meta name="author" content="InHuman">
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://uiu-cgpa-calculator-web.netlify.app/">
+
+<!-- Open Graph -->
+<meta property="og:title" content="UIU CGPA Calculator – Accurate GPA Tool">
+<meta property="og:description" content="Calculate your GPA & CGPA instantly for UIU students.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://uiu-cgpa-calculator-web.netlify.app/">
+
+<style>
+body{margin:0;font-family:system-ui;background:#0f172a;color:#fff}
+.wrap{max-width:600px;margin:auto;padding:18px}
+.card{background:#1e293b;padding:16px;border-radius:14px;margin-bottom:16px}
+input,select{width:100%;padding:14px;margin-top:6px;border-radius:10px;border:1px solid #334155;background:#0b1326;color:#fff;font-size:16px}
+button{padding:12px;border:none;border-radius:10px;font-weight:600;margin-top:10px;cursor:pointer}
+.btn{background:#ff8a00;color:#111}
+.btnSecondary{background:#334155;color:#fff}
+.btnDanger{background:#3b0d0d;color:#ffbcbc}
+.courseCard{background:#0b1326;padding:14px;border-radius:12px;margin-top:12px}
+.resultCard{background:#0b1326;padding:14px;border-radius:10px;text-align:center;margin-top:10px}
+footer{text-align:center;padding:20px;color:#94a3b8;font-size:14px}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<h2>🎓 UIU GPA / CGPA Calculator</h2>
+
+<div class="card">
+<label>Previous Completed Credits</label>
+<input id="prevCredits" type="number">
+
+<label>Previous CGPA</label>
+<input id="prevCGPA" type="number" step="0.01">
+</div>
+
+<div class="card">
+<div id="courseContainer"></div>
+<button class="btn" onclick="addMultiple(1)">+ Add 1</button>
+<button class="btnSecondary" onclick="addMultiple(3)">+ Add 3</button>
+<button class="btnSecondary" onclick="addMultiple(5)">+ Add 5</button>
+</div>
+
+<div class="card">
+<div class="resultCard">Term Credits: <b id="termCredits">0.00</b></div>
+<div class="resultCard">Term GPA: <b id="termGPA">0.00</b></div>
+<div class="resultCard">New CGPA: <b id="newCGPA">0.00</b></div>
+</div>
+
+</div>
+
+<footer>
+Made by <strong>InHuman</strong>
+</footer>
+
+<script>
+const GRADE_POINTS={
+"A":4.00,"A-":3.67,"B+":3.33,"B":3.00,"B-":2.67,
+"C+":2.33,"C":2.00,"C-":1.67,"D+":1.33,"D":1.00,"F":0.00
+};
+
+function createCourseCard(){
+const div=document.createElement("div");
+div.className="courseCard";
+div.innerHTML=`
+<input placeholder="Course Name">
+<select>
+<option value="1">1 Credit</option>
+<option value="2">2 Credit</option>
+<option value="3" selected>3 Credit</option>
+</select>
+<select>
+${Object.keys(GRADE_POINTS).map(g=>`<option value="${g}">${g}</option>`).join("")}
+</select>
+<button class="btnDanger">Remove</button>
+`;
+div.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calculate));
+div.querySelector("button").onclick=()=>{div.remove();calculate();}
+return div;
+}
+
+function addMultiple(n){
+const container=document.getElementById("courseContainer");
+for(let i=0;i<n;i++)container.appendChild(createCourseCard());
+calculate();
+}
+
+function calculate(){
+const prevCredits=Number(document.getElementById("prevCredits").value)||0;
+const prevCGPA=Number(document.getElementById("prevCGPA").value)||0;
+
+let termCredits=0;
+let termQP=0;
+
+document.querySelectorAll(".courseCard").forEach(card=>{
+let credit=Number(card.querySelectorAll("select")[0].value);
+let grade=card.querySelectorAll("select")[1].value;
+termCredits+=credit;
+termQP+=credit*GRADE_POINTS[grade];
+});
+
+let termGPA=termCredits?termQP/termCredits:0;
+let totalCredits=prevCredits+termCredits;
+let totalQP=(prevCredits*prevCGPA)+termQP;
+let newCGPA=totalCredits?totalQP/totalCredits:0;
+
+document.getElementById("termCredits").innerText=termCredits.toFixed(2);
+document.getElementById("termGPA").innerText=termGPA.toFixed(2);
+document.getElementById("newCGPA").innerText=newCGPA.toFixed(2);
+}
+
+document.getElementById("prevCredits").addEventListener("input",calculate);
+document.getElementById("prevCGPA").addEventListener("input",calculate);
+addMultiple(1);
+</script>
+
+</body>
+</html>
